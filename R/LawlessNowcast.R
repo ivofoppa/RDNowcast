@@ -18,7 +18,7 @@ LawlessNowcast <- function(data, dateAnal = NULL, maxdelay = 25, week_start = 2,
   data <- data |> 
     rename(reference_date = reference_date, report_date = report_date)
   
-  NCsize <- maxdelay + 2
+  NCsize <- maxdelay + 1
   
   if(is.null(dateAnal)) {
     dateAnal <- data |> 

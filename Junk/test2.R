@@ -8,9 +8,10 @@ data <- RDdata
 dateAnal <- "2026-07-09" |> as.Date()
 recentRef <- dateAnal - 1
 
-ls <- Test1(data, dateAnal = dateAnal, recentRef = recentRef,maxdelay = 25)
-ls2 <- LawlessNowcast(data, maxdelay = 25,dateAnal = datean)
-
+ls <- Test7(data, dateAnal = dateAnal, maxdelay = 25,nsamples = 100)
+ls2 <- LawlessNowcast(data, maxdelay = 25,dateAnal = dateAnal)
+ls3 <- LawlessNowcastProbs(data, maxdelay = 25,dateAnal = datean,nsamples = 100)
+ls4 <- RDNowcast(data = data,dateAnal = dateAnal,recentRef = dateAnal -4)
 analysedata <- data |> ### die "simulierten" Analysedata (nach gewählter zeitl. Perspektive)
   group_by(reference_date) |>
   summarize(n = n()) |> ungroup() |>
