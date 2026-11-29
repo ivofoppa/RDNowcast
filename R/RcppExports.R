@@ -73,6 +73,13 @@ Test7 <- function(data, dateAnal, week_start = 2L, maxdelay = 25L, reference_dat
     .Call(`_RDNowcast_Test7`, data, dateAnal, week_start, maxdelay, reference_date, report_date, nsamples)
 }
 
+#' Generates posterior probabilities for Nowcasting, based on Lawless, 1994.
+NULL
+
+Test8 <- function(data, dateAnal, week_start = 2L, maxdelay = 25L, reference_date = "reference_date", report_date = "report_date", nsamples = 100000L) {
+    .Call(`_RDNowcast_Test8`, data, dateAnal, week_start, maxdelay, reference_date, report_date, nsamples)
+}
+
 #' Generates a vector of filled-in numbers 
 #' 
 #' \code{f_N_vec} returns a vector of random numbers from the distribution of the total number \code{N}, given the number of successes \code{x}
