@@ -1,15 +1,17 @@
 
-# pacman::p_load(dplyr,data.table,ggplot2,tibble,Rcpp,lubridate,stringr)
+# pacman::p_load(dplyr,tidyr,ggplot2,Rcpp,lubridate)
 
 # library(RDNowcast)
 
-data <- RDdata
+data <- RDdata |> 
+  filter(reference_date > (dateAnal - 120))
 
 dateAnal <- "2026-07-09" |> as.Date() - 8*7
 recentRef <- dateAnal - 1
 
-ls <- Test8(data, dateAnal = dateAnal, maxdelay = 25,nsamples = 100)
-ls2 <- LawlessNowcast(data, maxdelay = 25,dateAnal = dateAnal)
+ls <- Test04(data, recentRef = recentRef, maxdelay = 25,nsamples = 100)
+
+ls <- Test9(data = data, recentRef = recentRef, maxdelay = 25, nsamples = 100)
 
 full <- data |> mutate(week = floor_date(reference_date, unit = "week",week_start = 1)) |> 
   filter(reference_date< (dateAnal - 3)) |> 
@@ -31,7 +33,8 @@ full <- data |> mutate(week = floor_date(reference_date, unit = "week",week_star
 ls2 |> left_join(full, by = "week")
 
 
-ls3 <- LawlessNowcastProbs(data, maxdelay = 25,dateAnal = datean,nsamples = 100)
+ls3 <- LawlessNowcastProbs(data, maxdelay = 25,dateAnal = dateAnal,nsamples = 100)
+
 ls4 <- RDNowcast(data = data,dateAnal = dateAnal,recentRef = dateAnal -4)
 analysedata <- data |> ### die "simulierten" Analysedata (nach gewählter zeitl. Perspektive)
   group_by(reference_date) |>

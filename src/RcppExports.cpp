@@ -68,6 +68,22 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// Test04
+List Test04(DataFrame data, Date recentRef, int maxdelay, String reference_date, String report_date, int nsamples);
+RcppExport SEXP _RDNowcast_Test04(SEXP dataSEXP, SEXP recentRefSEXP, SEXP maxdelaySEXP, SEXP reference_dateSEXP, SEXP report_dateSEXP, SEXP nsamplesSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< DataFrame >::type data(dataSEXP);
+    Rcpp::traits::input_parameter< Date >::type recentRef(recentRefSEXP);
+    Rcpp::traits::input_parameter< int >::type maxdelay(maxdelaySEXP);
+    Rcpp::traits::input_parameter< String >::type reference_date(reference_dateSEXP);
+    Rcpp::traits::input_parameter< String >::type report_date(report_dateSEXP);
+    Rcpp::traits::input_parameter< int >::type nsamples(nsamplesSEXP);
+    rcpp_result_gen = Rcpp::wrap(Test04(data, recentRef, maxdelay, reference_date, report_date, nsamples));
+    return rcpp_result_gen;
+END_RCPP
+}
 // Test4
 IntegerMatrix Test4(DataFrame data, Date dateAnal, Date recentRef, int week_start, int maxdelay, String reference_date, String report_date, String unit, int nsamples);
 RcppExport SEXP _RDNowcast_Test4(SEXP dataSEXP, SEXP dateAnalSEXP, SEXP recentRefSEXP, SEXP week_startSEXP, SEXP maxdelaySEXP, SEXP reference_dateSEXP, SEXP report_dateSEXP, SEXP unitSEXP, SEXP nsamplesSEXP) {
@@ -140,6 +156,22 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// Test9
+NumericMatrix Test9(DataFrame data, Date recentRef, int maxdelay, String reference_date, String report_date, int nsamples);
+RcppExport SEXP _RDNowcast_Test9(SEXP dataSEXP, SEXP recentRefSEXP, SEXP maxdelaySEXP, SEXP reference_dateSEXP, SEXP report_dateSEXP, SEXP nsamplesSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< DataFrame >::type data(dataSEXP);
+    Rcpp::traits::input_parameter< Date >::type recentRef(recentRefSEXP);
+    Rcpp::traits::input_parameter< int >::type maxdelay(maxdelaySEXP);
+    Rcpp::traits::input_parameter< String >::type reference_date(reference_dateSEXP);
+    Rcpp::traits::input_parameter< String >::type report_date(report_dateSEXP);
+    Rcpp::traits::input_parameter< int >::type nsamples(nsamplesSEXP);
+    rcpp_result_gen = Rcpp::wrap(Test9(data, recentRef, maxdelay, reference_date, report_date, nsamples));
+    return rcpp_result_gen;
+END_RCPP
+}
 // f_N_vec
 IntegerVector f_N_vec(int x, NumericVector pvec);
 RcppExport SEXP _RDNowcast_f_N_vec(SEXP xSEXP, SEXP pvecSEXP) {
@@ -169,10 +201,12 @@ static const R_CallMethodDef CallEntries[] = {
     {"_RDNowcast_LawlessNowcastProbs", (DL_FUNC) &_RDNowcast_LawlessNowcastProbs, 7},
     {"_RDNowcast_NowcastFull", (DL_FUNC) &_RDNowcast_NowcastFull, 11},
     {"_RDNowcast_RDNowcastProbs", (DL_FUNC) &_RDNowcast_RDNowcastProbs, 10},
+    {"_RDNowcast_Test04", (DL_FUNC) &_RDNowcast_Test04, 6},
     {"_RDNowcast_Test4", (DL_FUNC) &_RDNowcast_Test4, 9},
     {"_RDNowcast_Test5", (DL_FUNC) &_RDNowcast_Test5, 9},
     {"_RDNowcast_Test7", (DL_FUNC) &_RDNowcast_Test7, 7},
     {"_RDNowcast_Test8", (DL_FUNC) &_RDNowcast_Test8, 7},
+    {"_RDNowcast_Test9", (DL_FUNC) &_RDNowcast_Test9, 6},
     {"_RDNowcast_f_N_vec", (DL_FUNC) &_RDNowcast_f_N_vec, 2},
     {"_RDNowcast_f_N_arr", (DL_FUNC) &_RDNowcast_f_N_arr, 2},
     {NULL, NULL, 0}
