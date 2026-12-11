@@ -21,22 +21,31 @@ using namespace Rcpp;
   
   DateVector evdates0 = data[reference_date], rpdates0 = data[report_date];
   
-  // double alpha, beta, prod;
+  double alpha, beta, prod;
   
   int tau = maxdelay + 2;
   
   // NumericMatrix gmat(nsamples,tau);
   IntegerMatrix smpleMat(nsamples,tau);
-  NumericMatrix gMat(nsamples,tau), pMat(nsamples,tau - 1), pMatFinal(nsamples,tau - 1);
+  NumericMatrix pMat(nsamples,tau - 1), pMatFinal(nsamples,tau - 1);
   IntegerVector lag0(evdates0.length());
   // Date week;
-   
+  for (int k=0; k < evdates0.length(); k++) {
+    lag0(k) = int(rpdates0(k) - evdates0(k));
+    if(lag0[k]>maxdelay) {
+      lag0[k] = maxdelay + 1;
+    }
+  }
+  
   IntegerMatrix offsetTable((tau - 1),2);
-  int recentRefDay=recentRef.getWeekday(), dateDay = recentRefDay;
+  
+  int recentRefDay=recentRef.getWeekday(), dateDay;
+  
+  dateDay = recentRefDay;
   
   for(int k=0; k<(tau - 1); k++) {
-    offsetTable(k,0) = dateDay - 1;
-    offsetTable((tau - 2) + -k,1) = k;
+    offsetTable((tau - 2) + -k,0) = k;
+    offsetTable(k,1) = dateDay;
     
     dateDay--;
     
@@ -44,20 +53,13 @@ using namespace Rcpp;
       dateDay = 7;
     } 
   }
-    
-  DateVector evdates(evdates0[(evdates0 <= recentRef) & (rpdates0 <= recentRef)]), rpdates(rpdates0[(evdates0 <= recentRef) & (rpdates0 <= recentRef)]);
-  IntegerVector lag(evdates.length());
   
-  for (int k=0; k < evdates.length(); k++) {
-    lag(k) = int(rpdates(k) - evdates(k));
-    if(lag[k]>maxdelay) {
-      lag[k] = maxdelay + 1;
-    }
-  }
-  // IntegerMatrix ntMat(7,tau), NtMat(7,tau);
+  IntegerVector lag(lag0[(evdates0 <= recentRef) & (rpdates0 <= recentRef)]);
+  DateVector evdates(evdates0[(evdates0 <= recentRef) & (rpdates0 <= recentRef)]), rpdates(rpdates0[(evdates0 <= recentRef) & (rpdates0 <= recentRef)]);
+  IntegerMatrix ntMat(7,tau), NtMat(7,tau);
   //  
   //  
-  IntegerVector wdays(evdates.length()),ntVecExt(tau),NtVecExt(tau);
+  IntegerVector wdays(evdates.length());
   List pMatList(7), gMatList(7);
   //  
   for (int k=0; k < evdates.length(); k++) {
@@ -67,42 +69,46 @@ using namespace Rcpp;
   for(int n=0; n<7; n++) {
     // int n = 3;
     //  
-    // IntegerVector ntVec(tau), NtVec(tau);
+    IntegerVector ntVec(tau), NtVec(tau);
     //  
     //  
     int Ntcnt = 0, ntcnt;
-    
+    NumericMatrix gMat(nsamples,tau);
     for(int k = 0; k < tau; k++) {
       DateVector evsubsub(evdates[(wdays==(n + 1)) & (lag==k)]);
       
       ntcnt = evsubsub.length();
       Ntcnt += ntcnt;
       
-      double alpha = ntcnt + 1;
-      double beta = Ntcnt - ntcnt + 1;
+      ntVec(k) = ntcnt;
+      NtVec(k) = Ntcnt;
+
+      alpha = ntVec(k) + 1;
+      beta = NtVec(k) - ntVec(k) + 1;
       
-      NumericVector gColVec(nsamples);
       if(k==0) {
         for(int l=0; l<nsamples; l++) {
-          gColVec(l) = 1;
-        } 
-      } else {
-          for(int l=0; l<nsamples; l++) {
-            gColVec(l) = R::rbeta(alpha,beta);
-          }
+          gMat(l,k) = 1;
         }
-      gMat( _ ,k) = gColVec;
+      } else {
+        for(int l=0; l<nsamples; l++) {
+          gMat(l,k) = R::rbeta(alpha,beta);
+        }
+      }
     }
-
-    gMatList(n) = gMat;
+    ntMat(n, _ ) = ntVec;
+    NtMat(n, _ ) = NtVec;
     
+    gMatList(n) = gMat;
+
+
     for(int k=0; k<nsamples; k++) {
       for(int l=0; l<(tau - 1); l++) {
-        double prod = 1;
+        prod = 1;
         for(int m=l+1; m<tau; m++) {
           prod *= (1 - gMat(k,m));
         }
-        pMat(k,l) = prod;
+        pMat(k,tau - 2 + -l) = prod;
       }
     }
     pMatList(n) = pMat;
@@ -112,17 +118,10 @@ using namespace Rcpp;
   
   for(int k=0; k<(tau - 1); k++) {
 
-    dateDay = offsetTable(k,0);
-    tabpos = offsetTable(k,1);
-    NumericMatrix pMat = pMatList(dateDay);
+    tabpos = offsetTable(k,0);
+    dateDay = offsetTable(k,1);
+    NumericMatrix pMat = pMatList(dateDay - 1);
     pMatFinal( _ ,tabpos) = pMat( _ ,k);
   }
-  // nNMatList(0) = ntVecExt;
-  // nNMatList(1) = NtVecExt;
-  // nNMatList(0) = ntMat;
-  // nNMatList(1) = NtMat;
-  // return pMatFinal;
-  return gMatList;
-  // return gColVec;
-  // return nNMatList;
- }
+  return pMatList;
+}
