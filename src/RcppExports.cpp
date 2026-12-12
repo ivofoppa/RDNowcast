@@ -27,6 +27,22 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// LawlessNowcastProbsDay
+NumericMatrix LawlessNowcastProbsDay(DataFrame data, Date recentRef, int maxdelay, String reference_date, String report_date, int nsamples);
+RcppExport SEXP _RDNowcast_LawlessNowcastProbsDay(SEXP dataSEXP, SEXP recentRefSEXP, SEXP maxdelaySEXP, SEXP reference_dateSEXP, SEXP report_dateSEXP, SEXP nsamplesSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< DataFrame >::type data(dataSEXP);
+    Rcpp::traits::input_parameter< Date >::type recentRef(recentRefSEXP);
+    Rcpp::traits::input_parameter< int >::type maxdelay(maxdelaySEXP);
+    Rcpp::traits::input_parameter< String >::type reference_date(reference_dateSEXP);
+    Rcpp::traits::input_parameter< String >::type report_date(report_dateSEXP);
+    Rcpp::traits::input_parameter< int >::type nsamples(nsamplesSEXP);
+    rcpp_result_gen = Rcpp::wrap(LawlessNowcastProbsDay(data, recentRef, maxdelay, reference_date, report_date, nsamples));
+    return rcpp_result_gen;
+END_RCPP
+}
 // NowcastFull
 IntegerMatrix NowcastFull(DataFrame data, Date dateAnal, Date recentRef, DateVector NCdates, int week_start, int NCsize, String reference_date, String report_date, String unit, int nsamples, bool forecast);
 RcppExport SEXP _RDNowcast_NowcastFull(SEXP dataSEXP, SEXP dateAnalSEXP, SEXP recentRefSEXP, SEXP NCdatesSEXP, SEXP week_startSEXP, SEXP NCsizeSEXP, SEXP reference_dateSEXP, SEXP report_dateSEXP, SEXP unitSEXP, SEXP nsamplesSEXP, SEXP forecastSEXP) {
@@ -69,7 +85,7 @@ BEGIN_RCPP
 END_RCPP
 }
 // Test04
-List Test04(DataFrame data, Date recentRef, int maxdelay, String reference_date, String report_date, int nsamples);
+NumericMatrix Test04(DataFrame data, Date recentRef, int maxdelay, String reference_date, String report_date, int nsamples);
 RcppExport SEXP _RDNowcast_Test04(SEXP dataSEXP, SEXP recentRefSEXP, SEXP maxdelaySEXP, SEXP reference_dateSEXP, SEXP report_dateSEXP, SEXP nsamplesSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
@@ -81,6 +97,22 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< String >::type report_date(report_dateSEXP);
     Rcpp::traits::input_parameter< int >::type nsamples(nsamplesSEXP);
     rcpp_result_gen = Rcpp::wrap(Test04(data, recentRef, maxdelay, reference_date, report_date, nsamples));
+    return rcpp_result_gen;
+END_RCPP
+}
+// Test05
+NumericMatrix Test05(DataFrame data, Date recentRef, int maxdelay, String reference_date, String report_date, int nsamples);
+RcppExport SEXP _RDNowcast_Test05(SEXP dataSEXP, SEXP recentRefSEXP, SEXP maxdelaySEXP, SEXP reference_dateSEXP, SEXP report_dateSEXP, SEXP nsamplesSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< DataFrame >::type data(dataSEXP);
+    Rcpp::traits::input_parameter< Date >::type recentRef(recentRefSEXP);
+    Rcpp::traits::input_parameter< int >::type maxdelay(maxdelaySEXP);
+    Rcpp::traits::input_parameter< String >::type reference_date(reference_dateSEXP);
+    Rcpp::traits::input_parameter< String >::type report_date(report_dateSEXP);
+    Rcpp::traits::input_parameter< int >::type nsamples(nsamplesSEXP);
+    rcpp_result_gen = Rcpp::wrap(Test05(data, recentRef, maxdelay, reference_date, report_date, nsamples));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -199,9 +231,11 @@ END_RCPP
 
 static const R_CallMethodDef CallEntries[] = {
     {"_RDNowcast_LawlessNowcastProbs", (DL_FUNC) &_RDNowcast_LawlessNowcastProbs, 7},
+    {"_RDNowcast_LawlessNowcastProbsDay", (DL_FUNC) &_RDNowcast_LawlessNowcastProbsDay, 6},
     {"_RDNowcast_NowcastFull", (DL_FUNC) &_RDNowcast_NowcastFull, 11},
     {"_RDNowcast_RDNowcastProbs", (DL_FUNC) &_RDNowcast_RDNowcastProbs, 10},
     {"_RDNowcast_Test04", (DL_FUNC) &_RDNowcast_Test04, 6},
+    {"_RDNowcast_Test05", (DL_FUNC) &_RDNowcast_Test05, 6},
     {"_RDNowcast_Test4", (DL_FUNC) &_RDNowcast_Test4, 9},
     {"_RDNowcast_Test5", (DL_FUNC) &_RDNowcast_Test5, 9},
     {"_RDNowcast_Test7", (DL_FUNC) &_RDNowcast_Test7, 7},

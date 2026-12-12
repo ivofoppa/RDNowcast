@@ -8,6 +8,23 @@ LawlessNowcastProbs <- function(data, dateAnal, week_start = 2L, maxdelay = 25L,
     .Call(`_RDNowcast_LawlessNowcastProbs`, data, dateAnal, week_start, maxdelay, reference_date, report_date, nsamples)
 }
 
+#' Generates posterior probabilities for Nowcasting, based on Lawless, 1994.
+#' @description
+#' This function generates posterior completeness probabilities for Nowcasting full numbers, based on the approach of Lawless, 1994.
+#' @param data A data frame containing data, with one column representing event times and one with reporting times. The data should be complete in the sense, that reporting delays no longer play a role. 
+#' @param dateAnal A date, represented in the format "YYYY-mm-dd" that sets the date of analysis; if missing, the most recent report_date + 1 is chosen.
+#' @param week_start An integer, denoting start of the week (1: Sunday); default value is 2 (Monday).
+#' @param maxdelay An integer, expressing the maximum lags to be considered (in weeks).
+#' @param reference_date A string variable representing the name of the column with event dates.
+#' @param report_date A string variable representing the name of the column with reporting dates.
+#' @param nsamples An integer of default 100,000, representing the number of samples from the posterior distributions.
+#' @returns A numerical array, each column representing posterior samples of the completeness distribution for a particular nowcast value. The last column represents the most recent number to be nowcasted. 
+#' @example man/examples/LawlessNowcastProbs_example.R
+#' @export
+LawlessNowcastProbsDay <- function(data, recentRef, maxdelay = 25L, reference_date = "reference_date", report_date = "report_date", nsamples = 100000L) {
+    .Call(`_RDNowcast_LawlessNowcastProbsDay`, data, recentRef, maxdelay, reference_date, report_date, nsamples)
+}
+
 #' Generates data for posterior probabilities for Nowcasting
 #'  
 #' @description
@@ -67,6 +84,23 @@ RDNowcastProbs <- function(data, dateAnal, recentRef, NCdates, week_start = 2L, 
 #' @export
 Test04 <- function(data, recentRef, maxdelay = 25L, reference_date = "reference_date", report_date = "report_date", nsamples = 100000L) {
     .Call(`_RDNowcast_Test04`, data, recentRef, maxdelay, reference_date, report_date, nsamples)
+}
+
+#' Generates posterior probabilities for Nowcasting, based on Lawless, 1994.
+#' @description
+#' This function generates posterior completeness probabilities for Nowcasting full numbers, based on the approach of Lawless, 1994.
+#' @param data A data frame containing data, with one column representing event times and one with reporting times. The data should be complete in the sense, that reporting delays no longer play a role. 
+#' @param dateAnal A date, represented in the format "YYYY-mm-dd" that sets the date of analysis; if missing, the most recent report_date + 1 is chosen.
+#' @param week_start An integer, denoting start of the week (1: Sunday); default value is 2 (Monday).
+#' @param maxdelay An integer, expressing the maximum lags to be considered (in weeks).
+#' @param reference_date A string variable representing the name of the column with event dates.
+#' @param report_date A string variable representing the name of the column with reporting dates.
+#' @param nsamples An integer of default 100,000, representing the number of samples from the posterior distributions.
+#' @returns A numerical array, each column representing posterior samples of the completeness distribution for a particular nowcast value. The last column represents the most recent number to be nowcasted. 
+#' @example man/examples/LawlessNowcastProbs_example.R
+#' @export
+Test05 <- function(data, recentRef, maxdelay = 25L, reference_date = "reference_date", report_date = "report_date", nsamples = 100000L) {
+    .Call(`_RDNowcast_Test05`, data, recentRef, maxdelay, reference_date, report_date, nsamples)
 }
 
 #' Generates posterior probabilities for Nowcasting, based on Lawless, 1994.
