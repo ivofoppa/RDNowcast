@@ -16,8 +16,8 @@ using namespace Rcpp;
 //' @example man/examples/LawlessNowcastProbs_example.R
 //' @export
 // [[Rcpp::export]]
- List Test04(DataFrame data, Date recentRef, int maxdelay = 25,
-            String reference_date = "reference_date", String report_date = "report_date",int nsamples = 100000) {
+ NumericMatrix Test04(DataFrame data, Date recentRef, int maxdelay = 25, String reference_date = "reference_date", 
+              String report_date = "report_date",int nsamples = 100000) {
   
   DateVector evdates0 = data[reference_date], rpdates0 = data[report_date];
   
@@ -27,7 +27,7 @@ using namespace Rcpp;
   
   // NumericMatrix gmat(nsamples,tau);
   IntegerMatrix smpleMat(nsamples,tau);
-  NumericMatrix pMat(nsamples,tau - 1), pMatFinal(nsamples,tau - 1);
+  NumericMatrix pMatFinal(nsamples,tau - 1);
   IntegerVector lag0(evdates0.length());
   // Date week;
   for (int k=0; k < evdates0.length(); k++) {
@@ -70,6 +70,7 @@ using namespace Rcpp;
     // int n = 3;
     //  
     IntegerVector ntVec(tau), NtVec(tau);
+    NumericMatrix pMat(nsamples,tau - 1);
     //  
     //  
     int Ntcnt = 0, ntcnt;
@@ -108,7 +109,7 @@ using namespace Rcpp;
         for(int m=l+1; m<tau; m++) {
           prod *= (1 - gMat(k,m));
         }
-        pMat(k,tau - 2 + -l) = prod;
+        pMat(k,l) = prod;
       }
     }
     pMatList(n) = pMat;
@@ -123,5 +124,6 @@ using namespace Rcpp;
     NumericMatrix pMat = pMatList(dateDay - 1);
     pMatFinal( _ ,tabpos) = pMat( _ ,k);
   }
-  return pMatList;
-}
+  // return pMatList;
+  return pMatFinal;
+ }
