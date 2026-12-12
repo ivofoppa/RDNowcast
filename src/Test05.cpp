@@ -1,5 +1,6 @@
 #include <Rcpp.h>
 #include "funN.h"
+#include "sampleN.h"
 using namespace Rcpp;
 //[Rcpp::interfaces(cpp)]
 //' Generates posterior probabilities for Nowcasting, based on Lawless, 1994.
@@ -16,12 +17,10 @@ using namespace Rcpp;
 //' @example man/examples/LawlessNowcastProbs_example.R
 //' @export
 // [[Rcpp::export]]
- NumericMatrix Test05(DataFrame data, Date recentRef, int maxdelay = 25, String reference_date = "reference_date", 
+ IntegerMatrix Test05(DataFrame data, Date recentRef, int maxdelay = 25, String reference_date = "reference_date", 
               String report_date = "report_date",int nsamples = 100000) {
   
   DateVector evdates0 = data[reference_date], rpdates0 = data[report_date];
-  
-  double alpha, beta, prod;
   
   int tau = maxdelay + 2;
   
@@ -69,43 +68,66 @@ using namespace Rcpp;
   for(int n=0; n<7; n++) {
     // int n = 3;
     //  
-    IntegerVector ntVec(tau), NtVec(tau);
-    NumericMatrix pMat(nsamples,tau - 1);
-    //  
-    //  
-    int Ntcnt = 0, ntcnt;
-    NumericMatrix gMat(nsamples,tau);
-    for(int k = 0; k < tau; k++) {
-      DateVector evsubsub(evdates[(wdays==(n + 1)) & (lag==k)]);
+    // IntegerVector ntVec(tau), NtVec(tau);
+    NumericMatrix pMat(nsamples,tau - 1), gMat(nsamples,tau);
+    
+    for(int t = 0; t < tau; t++) {
+      DateVector evDayLagFull;
+      IntegerVector ntVec, NtVec;
       
-      ntcnt = evsubsub.length();
-      Ntcnt += ntcnt;
-      
-      ntVec(k) = ntcnt;
-      NtVec(k) = Ntcnt;
-
-      alpha = ntVec(k) + 1;
-      beta = NtVec(k) - ntVec(k) + 1;
-      
-      if(k==0) {
-        for(int l=0; l<nsamples; l++) {
-          gMat(l,k) = 1;
+      // int t = 1;
+      if(t==0) {
+        for (int q=0; q<nsamples; q++) {
+          gMat(q,t) = 1;
         }
       } else {
-        for(int l=0; l<nsamples; l++) {
-          gMat(l,k) = R::rbeta(alpha,beta);
+        DateVector evsubsub(evdates[(wdays==(n + 1)) & (lag==t)]), evDayLag = sort_unique(evsubsub);
+        
+        for(DateVector::iterator d = evDayLag.begin(); d != evDayLag.end(); d++) {
+          Date day = Date(*d);
+          
+          IntegerVector lagsub(lag[(wdays==(n + 1)) & (evdates==day) & (lag==t)]);
+          if(lagsub.length()>0) {
+            evDayLagFull.push_back(day);
+          }
+        }
+        
+        if(evDayLagFull.length()>0) {
+          
+          for(DateVector::iterator e = evDayLagFull.begin(); e != evDayLagFull.end(); e++) {
+            Date day = Date(*e);
+            IntegerVector lagntsub(lag[(wdays==(n + 1)) & (evdates==day) & (lag==t)]),
+              lagNtsub(lag[(wdays==(n + 1)) & (evdates==day) & (lag<=t)]);
+            ntVec.push_back(lagntsub.length());
+            NtVec.push_back(lagNtsub.length());
+          }
+          
+          
+          // IntegerVector full_index(ntVec.length());
+          // 
+          // for(int m=0; m<full_index.length(); m++){
+          //   full_index(m) = m;
+          // }
+          // 
+          IntegerVector smple = sample_k_n(ntVec.length(), nsamples);
+          
+          int sind;
+          
+          for (int q=0; q<nsamples; q++) {
+            sind = smple(q);
+            double alpha = ntVec(sind) + 1, beta = NtVec(sind) - ntVec(sind) + 1;
+            gMat(q,t) = R::rbeta(alpha,beta);
+          }
         }
       }
     }
-    ntMat(n, _ ) = ntVec;
-    NtMat(n, _ ) = NtVec;
     
     gMatList(n) = gMat;
-
-
+    
+    double prod = 1;
+    
     for(int k=0; k<nsamples; k++) {
       for(int l=0; l<(tau - 1); l++) {
-        prod = 1;
         for(int m=l+1; m<tau; m++) {
           prod *= (1 - gMat(k,m));
         }
@@ -118,12 +140,14 @@ using namespace Rcpp;
   int tabpos;
   
   for(int k=0; k<(tau - 1); k++) {
-
+    
     tabpos = offsetTable(k,0);
     dateDay = offsetTable(k,1);
     NumericMatrix pMat = pMatList(dateDay - 1);
     pMatFinal( _ ,tabpos) = pMat( _ ,k);
   }
+  
   // return pMatList;
-  return pMatFinal;
+  // return gMat;
+  return offsetTable;
  }
