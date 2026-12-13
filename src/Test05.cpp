@@ -124,9 +124,8 @@ using namespace Rcpp;
     
     gMatList(n) = gMat;
     
-    double prod = 1;
-    
     for(int k=0; k<nsamples; k++) {
+      double prod = 1;
       for(int l=0; l<(tau - 1); l++) {
         for(int m=l+1; m<tau; m++) {
           prod *= (1 - gMat(k,m));
@@ -147,7 +146,7 @@ using namespace Rcpp;
     pMatFinal( _ ,tabpos) = pMat( _ ,k);
   }
   
-  // return pMatList;
+  return pMatFinal;
   // return gMat;
-  return offsetTable;
+  // return offsetTable;
  }
