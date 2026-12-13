@@ -101,7 +101,7 @@ BEGIN_RCPP
 END_RCPP
 }
 // Test05
-IntegerMatrix Test05(DataFrame data, Date recentRef, int maxdelay, String reference_date, String report_date, int nsamples);
+NumericMatrix Test05(DataFrame data, Date recentRef, int maxdelay, String reference_date, String report_date, int nsamples);
 RcppExport SEXP _RDNowcast_Test05(SEXP dataSEXP, SEXP recentRefSEXP, SEXP maxdelaySEXP, SEXP reference_dateSEXP, SEXP report_dateSEXP, SEXP nsamplesSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
