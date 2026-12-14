@@ -1,22 +1,42 @@
 
-# pacman::p_load(dplyr,tidyr,ggplot2,Rcpp,lubridate)
+# pacman::p_load(dplyr,tidyr,ggplot2,Rcpp,lubridate,stringr)
 
 # library(RDNowcast)
 
-data <- RDdata |> 
-  filter(reference_date > (dateAnal - 120))
+data <- RDdata 
 
-dateAnal <- "2026-07-09" |> as.Date() - 8*7
+dateAnal <- "2026-07-09" |> as.Date()
 recentRef <- dateAnal - 1
 
-ls <- Test04(data, recentRef = recentRef, maxdelay = 25,nsamples = 100)
 
-ls <- Test9(data = data, recentRef = recentRef, maxdelay = 25, nsamples = 100)
+maxdelay <- 35 + 2
 
-full <- data |> mutate(week = floor_date(reference_date, unit = "week",week_start = 1)) |> 
-  filter(reference_date< (dateAnal - 3)) |> 
-  summarise(.by = "week", full = n()) |> 
-  tail(n = maxdelay + 1)
+NCprobs <- LawlessNowcastProbsDay(data, recentRef = recentRef, maxdelay = maxdelay,nsamples = 1000,dataLen = 49)
+
+obs <- data |> 
+  filter(reference_date <=recentRef,report_date <=recentRef) |> 
+  summarise(.by = "reference_date", obs = n()) |> 
+  tail(n = ncol(NCprob)) |> pull(obs)
+
+NC <- f_N_arr(obs,NCprobs) |> as_tibble(.name_repair = "minimal")
+
+colnames(NC) <- str_c("V",1:(maxdelay + 1))
+
+NCagg <- NC %>% 
+  mutate(sum = rowSums(num_range("V",1:7)))
+  
+full <- data |> 
+  filter(reference_date <=recentRef) |> 
+  summarise(.by = "reference_date", full = n()) |> 
+  tail(n = maxdelay + 1) |> pull(full)
+
+dates <- data |> 
+  filter(reference_date <=recentRef) |> select(reference_date) |> distinct() |> 
+  tail(n = maxdelay + 1) |> pull(reference_date)
+
+ll
+
+NC <- f_N_arr(obs,ls)
 
 ls2 |> left_join(full, by = "week")
 

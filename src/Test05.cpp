@@ -20,7 +20,7 @@ using namespace Rcpp;
  NumericMatrix Test05(DataFrame data, Date recentRef, int maxdelay = 25, String reference_date = "reference_date", 
               String report_date = "report_date",int nsamples = 100000) {
   
-  DateVector evdates0 = data[reference_date], rpdates0 = data[report_date];
+  DateVector evdates0 = data[reference_date], rpdates0 = data[report_date],evDayLagExt;
   
   int tau = maxdelay + 2;
   
@@ -68,52 +68,49 @@ using namespace Rcpp;
   for(int n=0; n<7; n++) {
     // int n = 3;
     //  
-    // IntegerVector ntVec(tau), NtVec(tau);
-    NumericMatrix pMat(nsamples,tau - 1), gMat(nsamples,tau);
+    NumericMatrix gMat(nsamples,tau), pMat(nsamples,tau - 1);
     
     for(int t = 0; t < tau; t++) {
-      DateVector evDayLagFull;
+      // DateVector evDayLagFull;
       IntegerVector ntVec, NtVec;
       
       // int t = 1;
-      if(t==0) {
+      DateVector evsubsub(evdates[(wdays==(n + 1)) & (lag==t)]), evDayLag = sort_unique(evsubsub);
+      
+      // for(DateVector::iterator d = evDayLag.begin(); d != evDayLag.end(); d++) {
+      //   Date day = Date(*d);
+      //   
+      //   IntegerVector lagsub(lag[(wdays==(n + 1)) & (evdates==day) & (lag==t)]);
+      //   if(lagsub.length()>0) {
+      //     evDayLagFull.push_back(day);
+      //   }
+      // }
+      
+      if(evDayLag.length()>0) {
+        
+        for(DateVector::iterator e = evDayLag.begin(); e != evDayLag.end(); e++) {
+          Date day = Date(*e);
+          IntegerVector lagntsub(lag[(wdays==(n + 1)) & (evdates==day) & (lag==t)]),
+            lagNtsub(lag[(wdays==(n + 1)) & (evdates==day) & (lag<=t)]);
+          ntVec.push_back(lagntsub.length());
+          NtVec.push_back(lagNtsub.length());
+        }
+        
+        
+        // IntegerVector full_index(ntVec.length());
+        // 
+        // for(int m=0; m<full_index.length(); m++){
+        //   full_index(m) = m;
+        // }
+        // 
+        
+        IntegerVector smple = sample_k_n(ntVec.length(), nsamples);
+        int sind;
+        
         for (int q=0; q<nsamples; q++) {
-          gMat(q,t) = 1;
-        }
-      } else {
-        DateVector evsubsub(evdates[(wdays==(n + 1)) & (lag==t)]), evDayLag = sort_unique(evsubsub);
-        
-        for(DateVector::iterator d = evDayLag.begin(); d != evDayLag.end(); d++) {
-          Date day = Date(*d);
-          
-          IntegerVector lagsub(lag[(wdays==(n + 1)) & (evdates==day) & (lag==t)]);
-          if(lagsub.length()>0) {
-            evDayLagFull.push_back(day);
-          }
-        }
-        
-        if(evDayLagFull.length()>0) {
-          
-          for(DateVector::iterator e = evDayLagFull.begin(); e != evDayLagFull.end(); e++) {
-            Date day = Date(*e);
-            IntegerVector lagntsub(lag[(wdays==(n + 1)) & (evdates==day) & (lag==t)]),
-              lagNtsub(lag[(wdays==(n + 1)) & (evdates==day) & (lag<=t)]);
-            ntVec.push_back(lagntsub.length());
-            NtVec.push_back(lagNtsub.length());
-          }
-          
-          
-          // IntegerVector full_index(ntVec.length());
-          // 
-          // for(int m=0; m<full_index.length(); m++){
-          //   full_index(m) = m;
-          // }
-          // 
-          IntegerVector smple = sample_k_n(ntVec.length(), nsamples);
-          
-          int sind;
-          
-          for (int q=0; q<nsamples; q++) {
+          if(t==0) {
+            gMat(q,t) = 1;
+          } else {
             sind = smple(q);
             double alpha = ntVec(sind) + 1, beta = NtVec(sind) - ntVec(sind) + 1;
             gMat(q,t) = R::rbeta(alpha,beta);
@@ -122,17 +119,16 @@ using namespace Rcpp;
       }
     }
     
-    gMatList(n) = gMat;
-    
     for(int k=0; k<nsamples; k++) {
-      double prod = 1;
       for(int l=0; l<(tau - 1); l++) {
+        double prod = 1;
         for(int m=l+1; m<tau; m++) {
           prod *= (1 - gMat(k,m));
         }
         pMat(k,l) = prod;
       }
     }
+    gMatList(n) = gMat;
     pMatList(n) = pMat;
   }
   
@@ -142,11 +138,11 @@ using namespace Rcpp;
     
     tabpos = offsetTable(k,0);
     dateDay = offsetTable(k,1);
-    NumericMatrix pMat = pMatList(dateDay - 1);
-    pMatFinal( _ ,tabpos) = pMat( _ ,k);
+    NumericMatrix pMatTmp = pMatList(dateDay - 1);
+    pMatFinal( _ ,tabpos) = pMatTmp( _ ,k);
   }
   
   return pMatFinal;
   // return gMat;
-  // return offsetTable;
+  // return pMatList;
  }

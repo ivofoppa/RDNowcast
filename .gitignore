@@ -1,11 +1,7 @@
 .Rproj.user
-.Rhistory
-.RData
 .Ruserdata
 .positai
 src/*.o
 src/*.so
 src/*.dll
-RDNowcast.Rproj
-Nowcast_woche.csv
 inst/doc
