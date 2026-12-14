@@ -28,18 +28,36 @@ BEGIN_RCPP
 END_RCPP
 }
 // LawlessNowcastProbsDay
-NumericMatrix LawlessNowcastProbsDay(DataFrame data, Date recentRef, int maxdelay, String reference_date, String report_date, int nsamples);
-RcppExport SEXP _RDNowcast_LawlessNowcastProbsDay(SEXP dataSEXP, SEXP recentRefSEXP, SEXP maxdelaySEXP, SEXP reference_dateSEXP, SEXP report_dateSEXP, SEXP nsamplesSEXP) {
+NumericMatrix LawlessNowcastProbsDay(DataFrame data, Date recentRef, int dataLen, int maxdelay, String reference_date, String report_date, int nsamples);
+RcppExport SEXP _RDNowcast_LawlessNowcastProbsDay(SEXP dataSEXP, SEXP recentRefSEXP, SEXP dataLenSEXP, SEXP maxdelaySEXP, SEXP reference_dateSEXP, SEXP report_dateSEXP, SEXP nsamplesSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< DataFrame >::type data(dataSEXP);
     Rcpp::traits::input_parameter< Date >::type recentRef(recentRefSEXP);
+    Rcpp::traits::input_parameter< int >::type dataLen(dataLenSEXP);
     Rcpp::traits::input_parameter< int >::type maxdelay(maxdelaySEXP);
     Rcpp::traits::input_parameter< String >::type reference_date(reference_dateSEXP);
     Rcpp::traits::input_parameter< String >::type report_date(report_dateSEXP);
     Rcpp::traits::input_parameter< int >::type nsamples(nsamplesSEXP);
-    rcpp_result_gen = Rcpp::wrap(LawlessNowcastProbsDay(data, recentRef, maxdelay, reference_date, report_date, nsamples));
+    rcpp_result_gen = Rcpp::wrap(LawlessNowcastProbsDay(data, recentRef, dataLen, maxdelay, reference_date, report_date, nsamples));
+    return rcpp_result_gen;
+END_RCPP
+}
+// LawlessNowcastProbsDayBase
+NumericMatrix LawlessNowcastProbsDayBase(DataFrame data, Date recentRef, int dataLen, int maxdelay, String reference_date, String report_date, int nsamples);
+RcppExport SEXP _RDNowcast_LawlessNowcastProbsDayBase(SEXP dataSEXP, SEXP recentRefSEXP, SEXP dataLenSEXP, SEXP maxdelaySEXP, SEXP reference_dateSEXP, SEXP report_dateSEXP, SEXP nsamplesSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< DataFrame >::type data(dataSEXP);
+    Rcpp::traits::input_parameter< Date >::type recentRef(recentRefSEXP);
+    Rcpp::traits::input_parameter< int >::type dataLen(dataLenSEXP);
+    Rcpp::traits::input_parameter< int >::type maxdelay(maxdelaySEXP);
+    Rcpp::traits::input_parameter< String >::type reference_date(reference_dateSEXP);
+    Rcpp::traits::input_parameter< String >::type report_date(report_dateSEXP);
+    Rcpp::traits::input_parameter< int >::type nsamples(nsamplesSEXP);
+    rcpp_result_gen = Rcpp::wrap(LawlessNowcastProbsDayBase(data, recentRef, dataLen, maxdelay, reference_date, report_date, nsamples));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -155,7 +173,8 @@ END_RCPP
 
 static const R_CallMethodDef CallEntries[] = {
     {"_RDNowcast_LawlessNowcastProbs", (DL_FUNC) &_RDNowcast_LawlessNowcastProbs, 7},
-    {"_RDNowcast_LawlessNowcastProbsDay", (DL_FUNC) &_RDNowcast_LawlessNowcastProbsDay, 6},
+    {"_RDNowcast_LawlessNowcastProbsDay", (DL_FUNC) &_RDNowcast_LawlessNowcastProbsDay, 7},
+    {"_RDNowcast_LawlessNowcastProbsDayBase", (DL_FUNC) &_RDNowcast_LawlessNowcastProbsDayBase, 7},
     {"_RDNowcast_NowcastFull", (DL_FUNC) &_RDNowcast_NowcastFull, 11},
     {"_RDNowcast_RDNowcastProbs", (DL_FUNC) &_RDNowcast_RDNowcastProbs, 10},
     {"_RDNowcast_Test04", (DL_FUNC) &_RDNowcast_Test04, 6},
