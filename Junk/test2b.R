@@ -1,9 +1,19 @@
 
 # pacman::p_load(dplyr,data.table,ggplot2,tibble,Rcpp,lubridate,stingr)
 
-data <- RDNowcast::RDdata
+dateAnal <- "2026-07-09" |> as.Date()
+recentRef <- dateAnal - 1
+
+data <- RDNowcast::RDdata |> 
+  filter(reference_date>(recentRef - 8*7))
+
+ls <- Test05(data = data, recentRef = recentRef,maxdelay = 25,nsamples = 100)
+
+
 
 today1 <- max(data$report_date) + 1 - 364
+
+
 
 ncdates <- seq.Date(today1 - 40*7,length.out = 12,by = "week")
 datean <- today1
@@ -25,7 +35,6 @@ probs <- c(0.5,.025,.975)
 dateAnal <- "2026-07-09" |> as.Date()
 recentRef <- dateAnal - 1
 
-ls <- Test2(data = data,unit = "week",dateAnal = dateAnal,recentRef = dateAnal - 4)
 
 ncdates <- NCdates_create(data = data, NCdatesProp = seq.Date(dateAnal - 364 -5*7,dateAnal - 364 +5*7,by = "week"),
                           dateAnal = dateAnal)
