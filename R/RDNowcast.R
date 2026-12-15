@@ -19,10 +19,11 @@
 #' @returns A table with quantiles of the MCMC samples per date.
 #' @example man/examples/RDNowcast_example.R
 #' @export
-RDNowcast <- function(data, dateAnal = NULL, recentRef = NULL, NCdates = NULL, NCsize = 10, week_start = 2,
-                             reference_date = "reference_date", report_date = "report_date", 
-                             unit = "week",nsamples = 100000, probs = c(0.025,0.975),
-                             fd_distance = 20, NCperiods = 52, cnames = c("median","lowerCrI","upperCrI","observed"),tu_lab = "week") {
+ RDNowcast <- function(data, dateAnal = NULL, recentRef = NULL, NCdates = NULL, NCsize = 10, week_start = 2,
+                      reference_date = "reference_date", report_date = "report_date", 
+                      unit = "week",nsamples = 100000, probs = c(0.025,0.975),
+                      fd_distance = 20, NCperiods = 52, cnames = c("median","lowerCrI","upperCrI","observed"),
+                      tu_lab = "week") {
   
   data <- data |> 
     rename(reference_date = reference_date, report_date = report_date) |> 
@@ -95,8 +96,7 @@ RDNowcast <- function(data, dateAnal = NULL, recentRef = NULL, NCdates = NULL, N
       filter(reference_date <= recentRef,
              report_date < dateAnal) |> 
       mutate(week = floor_date(reference_date,unit = "week",week_start = week_start - 1)) |> 
-      group_by(week) |> 
-      summarize(n = n()) |> ungroup() |>
+      summarize(.by = "week", n = n()) |>
       slice_tail(n = NCsize) |> pull(n)
     
     NC <- f_N_arr(xvec = n_obs,pmat = NCprobs)
@@ -107,8 +107,7 @@ RDNowcast <- function(data, dateAnal = NULL, recentRef = NULL, NCdates = NULL, N
     n_obs <- data |> ### die "simulierten" Analysedaten (nach gewählter zeitl. Perspektive)
       filter(reference_date <= recentRef,
              report_date < dateAnal) |> 
-      group_by(reference_date) |> 
-      summarize(n = n()) |> ungroup() |>
+      summarize(.by = "reference_date", n = n()) |>
       slice_tail(n = NCsize) |> pull(n) 
 
     NC <- f_N_arr(xvec = n_obs,pmat = NCprobs)
