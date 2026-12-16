@@ -9,40 +9,6 @@ dateAnal <- "2026-07-09" |> as.Date()
 recentRef <- dateAnal - 1
 
 
-maxdelay <- 35 + 2
-
-NCprobs1 <- LawlessNowcastProbsDay(data, recentRef = recentRef, maxdelay = maxdelay,nsamples = 1000,dataLen = 49)
-
-obs <- data |> 
-  filter(reference_date <=recentRef,report_date <=recentRef) |> 
-  summarise(.by = "reference_date", obs = n()) |> 
-  tail(n = ncol(NCprob)) |> pull(obs)
-
-NC1 <- f_N_arr(obs,NCprobs1) |> as_tibble(.name_repair = "minimal")
-
-
-#### wöchentlich
-
-colnames(NC1) <- str_c("V",1:(maxdelay + 1))
-
-NCagg1 <- NC1 |> as.data.frame() %>% 
-  mutate(W1 = rowSums(.[1:7]),
-         W2 = rowSums(.[8:14]),
-         W3 = rowSums(.[15:21]),
-         W4 = rowSums(.[22:28]),
-         W5 = rowSums(.[29:35]),
-         W6 = rowSums(.[36:38])) |> 
-  select(num_range("W",1:6))
-
-ci <- sapply(1:5, function(k) stats::quantile(NCagg1[,k], probs = c(.5,.025,.975))) |> t() |> as_tibble()
-
-full <- data |> 
-  mutate(week = floor_date(reference_date,unit = "week",week_start = 1)) |> 
-  filter(reference_date <=(recentRef-3)) |> 
-  summarise(.by = "week", full = n()) |> 
-  tail(n = 5) |> pull(full)
- ci |> 
-   mutate(full = full)
 
 ############### Basisfunction
 
@@ -147,6 +113,12 @@ NCd <- sapply(1:10,function(w) quantile(NCd0[,w],probs = c(0.5,.025,.975))) |> t
          full = full3d,div = (`50%` - full),div2 = (`50%` - full)**2)
 
 ##week
+full3d <- data |> 
+  filter(reference_date <=dateAnal -4) |> 
+  mutate(week = floor_date(reference_date,unit = "week",week_start = 1)) |>
+  summarise(.by = "week", obs = n()) |> 
+  tail(n = ncol(NCd0)) |> pull(obs)
+
 NCw <- RDNowcast(data, dateAnal = dateAnal,recentRef = dateAnal - 4, nsamples = 10000,
                  NCdates = ncdates,NCsize = 10,unit = "week") |> 
   mutate(across(everything(),\(x) round(x)),
@@ -172,20 +144,44 @@ full3 <- data |>
   tail(n = ncol(NCprobs3)) |> pull(obs)
 
 NC3 <- f_N_arr(obs3,NCprobs3) |> as.data.frame()
+###################################################################################################
+#### Lawless daily
+maxdelay <- 70 + 2
 
-#### wöchentlich
+NCprobsll <- LawlessNowcastProbsDay(data, recentRef = recentRef, maxdelay = maxdelay,nsamples = 1000,dataLen = 150)
 
-# colnames(NC) <- str_c("V",1:ncol(NC3))
+obs <- data |> 
+  filter(reference_date <=recentRef,report_date <=recentRef) |> 
+  summarise(.by = "reference_date", obs = n()) |> 
+  tail(n = ncol(NCprobs1)) |> pull(obs)
 
-# NCagg <- NC |> as.data.frame() %>% 
-#   mutate(W1 = rowSums(.[1:7]),
-#          W2 = rowSums(.[8:14]),
-#          W3 = rowSums(.[15:21]),
-#          W4 = rowSums(.[22:28]),
-#          W5 = rowSums(.[29:35]),
-#          W6 = rowSums(.[36:38])) |> 
-#   select(num_range("W",1:6))
+NCll <- f_N_arr(obs,NCprobsll) |> as_tibble(.name_repair = "minimal")
 
-ci <- sapply(seq_along(NC3[1,]), function(k) stats::quantile(NC3[,k], probs = c(.5,.025,.975))) |> t() |> as_tibble()
+NClld0 <- f_N_arr(obs,NCprobsll) |> as.data.frame() %>% 
+  mutate(W1 = rowSums(.[1:7]),
+         W2 = rowSums(.[8:14]),
+         W3 = rowSums(.[15:21]),
+         W4 = rowSums(.[22:28]),
+         W5 = rowSums(.[29:35]),
+         W6 = rowSums(.[36:42]),
+         W7 = rowSums(.[43:49]),
+         W8 = rowSums(.[50:56]),
+         W9 = rowSums(.[57:63]),
+         W10 = rowSums(.[64:70])) |> 
+  select(num_range("W",1:10))
 
-ci |> mutate(full = full3)
+
+full3d <- data |> 
+  filter(reference_date <=dateAnal -4) |> 
+  mutate(week = floor_date(reference_date,unit = "week",week_start = 1)) |>
+  summarise(.by = "week", obs = n()) |> 
+  tail(n = ncol(NCd0)) |> pull(obs)
+
+NClld <- sapply(1:10,function(w) quantile(NClld0[,w],probs = c(0.5,.025,.975))) |> t() |> 
+  as.data.frame() |> 
+  mutate(across(everything(),\(x) round(x)),
+         full = full3d,div = (`50%` - full),div2 = (`50%` - full)**2)
+
+
+
+

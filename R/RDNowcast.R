@@ -81,14 +81,15 @@
                     reference_date = "reference_date", report_date = "report_date", 
                     unit = unit, nsamples = nsamples) 
   
-  begweek <- recentRef
-  
-  while(wday(begweek)!=week_start) {
-    begweek <- begweek - 1
-  }
-  
-  if (unit=="week") {
-    mult <- 7;
+    if (unit=="week") {
+      
+      begweek <- recentRef
+      
+      while(wday(begweek)!=week_start) {
+        begweek <- begweek - 1
+      }
+      
+      mult <- 7;
     
     dateseq <- seq.Date(begweek - mult*(NCsize-1),length.out = NCsize,by="week")
     
