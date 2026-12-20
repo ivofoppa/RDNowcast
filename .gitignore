@@ -1,5 +1,7 @@
 .Rproj.user
 .Ruserdata
+.Rdata
+.Rhistory
 .positai
 src/*.o
 src/*.so
