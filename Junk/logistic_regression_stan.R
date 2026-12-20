@@ -27,7 +27,7 @@ for(d in ncdates) {
     mutate(week = floor_date(reference_date,unit = "week",week_start = 1)) |> 
     summarise(.by = "week",obs = n()) |> tail(n = ncsize) |> 
     left_join(datatemp1, by = "week") |> 
-    mutate(id = ncsize + 1 - row_number())
+    mutate(id = ncsize - row_number())
   
   if(!exists("datalogistic")) {
     datalogistic <- datatemp
@@ -38,9 +38,9 @@ for(d in ncdates) {
 }
 
 datalogistic <- datalogistic |> as.data.frame() |> 
-  mutate(logn2 = if_else(id <= 2,log(obs),0),
-         logn1 = if_else(id <= 1,log(obs),0),
-         logn3 = if_else(id <= 3,log(obs),0))
+  mutate(logn2 = if_else(id <= 1,log(obs),0),
+         logn1 = if_else(id == 0,log(obs),0),
+         logn3 = if_else(id <= 2,log(obs),0))
 
 for(k in 1:9) {
   ls <- sapply(1:nrow(datalogistic),function(el) if_else(datalogistic$id[el]==k,1,0))
@@ -71,7 +71,7 @@ df_agg <- data.frame(
 )
 
 # Create design matrix (automatically adds intercept)
-X <- model.matrix(~ logn3 + logn2 + logn1 + id1 + id2 + id3 +
+X <- model.matrix(~ logn1 + logn2 + logn3 + id1 + id2 + id3 +
                     id4 + id5 + id6 +
                     id7 + id8 + id9, data = df_agg)
 
@@ -91,7 +91,8 @@ stan_data <- list(
   id8 = df_agg$id8,
   id9 = df_agg$id9,
   logn1 = df_agg$ogn1,
-  logn2 = df_agg$logn2
+  logn2 = df_agg$logn2,
+  logn3 = df_agg$logn3
 )
 
 fit <- stan(
@@ -101,8 +102,8 @@ fit <- stan(
   iter = 2000
 )
 
-
-cnamesfit <- c("intercept","logn3","logn2","logn1","id1","id2","id3","id4","id5","id6","id7","id8","id9")
+# print(fit)
+cnamesfit <- c("b0","b1","b2","b3","b4","b5","b6","b7","b8","b9","b10","b11","b12")
 
 extract_fit <- extract(fit)[[1]]
 colnames(extract_fit) <- cnamesfit
@@ -114,16 +115,20 @@ obs <- data |>
   
 
 extract_fit1 <- extract_fit |> as.data.frame() |> 
-  mutate(p10 = intercept + id9,
-         p9 = intercept + id8,
-         p8 = intercept + id7,
-         p7 = intercept + id6,
-         p6 = intercept + id5,
-         p5 = intercept + id4,
-         p4 = intercept + id3,
-         p3 = intercept + id2 + logn3,
-         p2 = intercept + id1 + logn3 + logn2,
-         p1 = intercept + logn3 + logn2 + logn1,
-         across(p1:p10, \(x) exp(x)/(1 + exp(x)))
-         ) |> 
+  mutate(p10 = b0 + b12,
+         p9 = b0 + b11,
+         p8 = b0 + b10,
+         p7 = b0 + b9,
+         p6 = b0 + b8,
+         p5 = b0 + b7,
+         p4 = b0 + b6,
+         p3 = b0 + b5 + b3*log(obs[8]),
+         p2 = b0 + b4 + b3*log(obs[9]) + b2*log(obs[9]),
+         p1 = b0 + b3*log(obs[10]) + b2*log(obs[10]) + b1*log(obs[10]),
+         across(p1:p10, \(x) exp(x)/(1 + exp(x)))) |> 
+  select(num_range("p",10:1)) |> data.matrix()
+
+# p1 = intercept + logn3 + logn2 + logn1,
+         # across(p1:p10, \(x) exp(x)/(1 + exp(x)))
+|>   ) |> 
   select(num_range("p",10:1))
