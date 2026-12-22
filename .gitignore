@@ -1,6 +1,6 @@
-.Rproj.user
+#.Rproj.user
 .Ruserdata
-.Rdata
+#.Rdata
 .Rhistory
 .positai
 src/*.o

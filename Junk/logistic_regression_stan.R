@@ -1,3 +1,4 @@
+# rm(list = ls())
 # pacman::p_load(dplyr,tidyr,ggplot2,Rcpp,lubridate,stringr)
 
 # library(RDNowcast)
@@ -56,8 +57,7 @@ for(d in ncdates) {
 }
 
 datalogistic <- datalogistic |> as.data.frame() |> 
-  mutate(logn3 = if_else(id <= 2,log(obs),0),
-         logn2 = if_else(id <= 1,log(obs),0),
+  mutate(logn2 = if_else(id <= 1,log(obs),0),
          logn1 = if_else(id == 0,log(obs),0),
          holiday = if_else((week %in% holidays$week) & (id <= 1),1,0),
          xmas = if_else((week %in% holidays$week[holidays$xmas==1]) & (id <= 1),1,0),
@@ -73,29 +73,13 @@ for(k in 1:(ncsize - 1)) {
 
 dates <- seq.Date(week_start - (ncsize -1)*7,week_start, by = "week")
 
-dataobs <- data |> 
-  filter(report_date < recentRef, reference_date <= dateAnal) |>
-  mutate(week = floor_date(reference_date,unit = "week",week_start = 1)) |> 
-  summarise(.by = "week",obs = n()) |> tail(n = ncsize) |> 
-  
-  mutate(logn3 = if_else(id <= 2,log(obs),0),
-         logn2 = if_else(id <= 1,log(obs),0),
-         logn1 = if_else(id == 0,log(obs),0),
-         holiday = if_else((week %in% holidays$week) & (id <= 1),1,0),
-         xmas = if_else((week %in% holidays$week[holidays$xmas==1]) & (id <= 1),1,0),
-         nyear = if_else((week %in% holidays$week[holidays$nyear==1]) & (id <= 1),1,0)
-  )
-
-for(k in 1:(ncsize - 1)) {
-  ls <- sapply(1:nrow(datalogistic),function(el) if_else(datalogistic$id[el]==k,1,0))
-  assign(str_c("id",k),ls)
-  eval(parse(text = str_c("datalogistic <- datalogistic |> 
-                          mutate(id",k," = id",k,")")))
-}
-
-
-
+###################################################################################################
 library(rstan) # or library(cmdstanr)
+
+# Create design matrix (automatically adds intercept)
+X <- model.matrix(~ logn1 + logn2 + holiday + xmas + nyear + id1 + id2 + id3 +
+                    id4 + id5 + id6 +
+                    id7 + id8 + id9, data = datalogistic)
 
 # X <- model.matrix(~ logn1 + logn2 + id1 + id2 + id3 +
 #                     id4 + id5 + id6 +
@@ -120,25 +104,19 @@ stan_data <- list(
   id8 = datalogistic$id8,
   id9 = datalogistic$id9,
   logn1 = datalogistic$ogn1,
-  logn2 = datalogistic$logn2,
-  logn3 = datalogistic$logn3
+  logn2 = datalogistic$logn2
 )
-
-# Create design matrix (automatically adds intercept)
-X <- model.matrix(~ logn1 + logn2 + logn3 + holiday + xmas + nyear + id1 + id2 + id3 +
-                    id4 + id5 + id6 +
-                    id7 + id8 + id9, data = datalogistic)
 
 
 fit <- stan(
   file = "./Junk/logit_agg.stan",
   data = stan_data,
-  chains = 4,
+  chains = 3,
   iter = 2000
 )
 
 # print(fit)
-cnamesfit <- c("b0","b1","b2","b3","b4","b5","b6","b7","b8","b9","b10","b11","b12","b13","b14","b15")
+cnamesfit <- c("b0","b1","b2","b3","b4","b5","b6","b7","b8","b9","b10","b11","b12","b13","b14")
 
 extract_fit <- extract(fit)[[1]]
 colnames(extract_fit) <- cnamesfit
@@ -148,7 +126,6 @@ obsdata <- data |>
   mutate(week = floor_date(reference_date,unit = "week",week_start = 1)) |> 
   summarise(.by = "week",obs = n()) |> tail(n = ncsize) |> 
   mutate(id = ncsize - row_number(),
-    logn3 = if_else(id <= 2,log(obs),0),
          logn2 = if_else(id <= 1,log(obs),0),
          logn1 = if_else(id == 0,log(obs),0),
          holiday = if_else((week %in% holidays$week) & (id <= 1),1,0),
@@ -159,7 +136,7 @@ obsdata <- data |>
 obs <- obsdata$obs
 
 for(k in 1:(ncsize - 1)) {
-  ls <- sapply(1:nrow(obs),function(el) if_else(datalogistic$id[el]==k,1,0))
+  ls <- sapply(1:nrow(obsdata),function(el) if_else(datalogistic$id[el]==k,1,0))
   assign(str_c("id",k),ls)
   eval(parse(text = str_c("obsdata <- obsdata |> 
                           mutate(id",k," = id",k,")")))
@@ -176,13 +153,13 @@ full <- data |>
 ### covariate matrix observed data
 row <- obsdata[1,]
 
-Xobs <- data.frame(row$logn1,row$logn2,row$logn3,row$holiday,row$xmas,row$nyear,row$id1,row$id2,row$id3,row$id4,row$id5,row$id6,row$id7,row$id8,row$id9)
+Xobs <- data.frame(row$logn1,row$logn2,row$holiday,row$xmas,row$nyear,row$id1,row$id2,row$id3,row$id4,row$id5,row$id6,row$id7,row$id8,row$id9)
 
 xobsname <- colnames(Xobs) |> str_sub(5,10)
 colnames(Xobs) <- xobsname
 
 for(k in 2:ncsize) {
-  dfrow <- data.frame(obsdata[k,4:18])
+  dfrow <- data.frame(obsdata[k,4:17])
   colnames(dfrow) <- xobsname
   Xobs <- Xobs |> 
     add_row(dfrow)
@@ -192,19 +169,18 @@ Xobs <- Xobs |>
   mutate(intcpt = 1, .before = "logn1")
 ###################################################################################################
 ###################################################################################################
-
-lm1 <- matrix(extract_fit,ncol = 16,nrow = 4000) %*% matrix(Xobs[1,] |> as.numeric(),ncol = 1) |> as.vector()
+lm1 <- matrix(extract_fit,ncol = 15,nrow = 3000) %*% matrix(Xobs[1,] |> as.numeric(),ncol = 1) |> as.vector()
 
 extract_fit1 <- tibble(p10 = lm1)
 
 for (k in 2:ncsize) {
-  lmk <- matrix(extract_fit,ncol = 16,nrow = 4000) %*% matrix(Xobs[k,] |> as.numeric(),ncol = 1) |> as.vector()
+  lmk <- matrix(extract_fit,ncol = 15,nrow = 3000) %*% matrix(Xobs[k,] |> as.numeric(),ncol = 1) |> as.vector()
   eval(parse(text = str_c("extract_fit1 <- extract_fit1 |> 
                           mutate(p",ncsize + 1 - k," =  lmk)")))
 }
   
 extract_fit1 <- extract_fit1 |> 
-  mutate(across(everything(), \(x) exp(x)/(1 + exp(x))))
+  mutate(across(everything(), \(x) exp(x)/(1 + exp(x)))) |> 
 
 NC <- f_N_arr(obs,extract_fit1)
 
